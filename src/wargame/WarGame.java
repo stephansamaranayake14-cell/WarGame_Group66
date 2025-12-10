@@ -8,14 +8,24 @@ public class WarGame extends Game {
     private GroupOfCards mainDeck;
     private WarGamePlayer player1;
     private WarGamePlayer player2;
-    private final int maxRounds = 100;
+    private int maxRounds;  
 
+    
     public WarGame(String name) {
+        this(name, "Player 1", "Player 2", 100);
+    }
+
+    public WarGame(String name, String player1Name, String player2Name) {
+        this(name, player1Name, player2Name, 100);
+    }
+
+    public WarGame(String name, String player1Name, String player2Name, int maxRounds) {
         super(name);
 
+        this.maxRounds = maxRounds;
         mainDeck = new GroupOfCards(52);
-        player1 = new WarGamePlayer("Player 1");
-        player2 = new WarGamePlayer("Player 2");
+        player1 = new WarGamePlayer(player1Name);
+        player2 = new WarGamePlayer(player2Name);
 
         ArrayList<Player> list = new ArrayList<>();
         list.add(player1);
@@ -38,24 +48,22 @@ public class WarGame extends Game {
     }
 
     private void setUpGame() {
-        
+
         mainDeck.getCards().clear();
 
         String[] suits = {"Hearts", "Diamonds", "Clubs", "Spades"};
         String[] values = {"2","3","4","5","6","7","8","9","10","J","Q","K","A"};
 
         for (int i = 0; i < values.length; i++) {
-            int rank = i + 2; 
+            int rank = i + 2;
             for (String suit : suits) {
                 Card c = new Card(suit, values[i], rank);
                 mainDeck.addCard(c);
             }
         }
 
-        
         mainDeck.shuffle();
 
-        
         boolean toP1 = true;
         while (!mainDeck.isEmpty()) {
             Card c = mainDeck.removeTopCard();
@@ -76,7 +84,6 @@ public class WarGame extends Game {
         Card c2 = player2.drawTopCard();
 
         if (c1 == null || c2 == null) {
-            
             return;
         }
 
@@ -100,8 +107,9 @@ public class WarGame extends Game {
             startWar(pot);
         }
 
-        System.out.println("Card counts: P1=" + player1.cardCount()
-                + " P2=" + player2.cardCount());
+        System.out.println("Card counts: "
+                + player1.getName() + "=" + player1.cardCount()
+                + "  " + player2.getName() + "=" + player2.cardCount());
     }
 
     private int compareCards(Card c1, Card c2) {
@@ -115,43 +123,45 @@ public class WarGame extends Game {
     }
 
     private void startWar(List<Card> pot) {
-        
-        if (!player1.hasCards() || !player2.hasCards()) {
-            return;
-        }
 
-        
+    if (player1.cardCount() < 4 || player2.cardCount() < 4) {
+        return;
+    }
+
+    for (int i = 0; i < 3; i++) {
         Card p1Down = player1.drawTopCard();
         Card p2Down = player2.drawTopCard();
+
         if (p1Down != null) pot.add(p1Down);
         if (p2Down != null) pot.add(p2Down);
-
-        
-        Card p1Up = player1.drawTopCard();
-        Card p2Up = player2.drawTopCard();
-        if (p1Up != null) pot.add(p1Up);
-        if (p2Up != null) pot.add(p2Up);
-
-        if (p1Up == null || p2Up == null) {
-            return;
-        }
-
-        System.out.println(player1.getName() + " war card: " + p1Up);
-        System.out.println(player2.getName() + " war card: " + p2Up);
-
-        int result = compareCards(p1Up, p2Up);
-
-        if (result > 0) {
-            System.out.println(player1.getName() + " wins the war.");
-            collectCards(player1, pot);
-        } else if (result < 0) {
-            System.out.println(player2.getName() + " wins the war.");
-            collectCards(player2, pot);
-        } else {
-            System.out.println("War again!");
-            startWar(pot); 
-        }
     }
+
+    Card p1Up = player1.drawTopCard();
+    Card p2Up = player2.drawTopCard();
+
+    if (p1Up != null) pot.add(p1Up);
+    if (p2Up != null) pot.add(p2Up);
+
+    if (p1Up == null || p2Up == null) {
+        return;
+    }
+
+    System.out.println(player1.getName() + " war card: " + p1Up);
+    System.out.println(player2.getName() + " war card: " + p2Up);
+
+    int result = compareCards(p1Up, p2Up);
+
+    if (result > 0) {
+        System.out.println(player1.getName() + " wins the war.");
+        collectCards(player1, pot);
+    } else if (result < 0) {
+        System.out.println(player2.getName() + " wins the war.");
+        collectCards(player2, pot);
+    } else {
+        System.out.println("War again!");
+        startWar(pot);  
+    }
+}
 
     @Override
     public void declareWinner() {
@@ -159,8 +169,8 @@ public class WarGame extends Game {
         int p1 = player1.cardCount();
         int p2 = player2.cardCount();
 
-        System.out.println("Player 1 cards: " + p1);
-        System.out.println("Player 2 cards: " + p2);
+        System.out.println(player1.getName() + " cards: " + p1);
+        System.out.println(player2.getName() + " cards: " + p2);
 
         if (p1 > p2) {
             System.out.println(player1.getName() + " wins the game!");
@@ -171,4 +181,3 @@ public class WarGame extends Game {
         }
     }
 }
-
